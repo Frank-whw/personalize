@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react'
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { useAppStore } from './store'
 import { supabase } from './lib/supabase'
 import Navbar from './components/Navbar'
@@ -14,9 +14,10 @@ import './index.css'
 // 受保护的路由组件
 const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user } = useAppStore()
+  const location = useLocation()
   
   if (!user) {
-    return <Navigate to="/login" state={{ from: location }} replace />
+    return <Navigate to="/login" state={{ from: { pathname: location.pathname } }} replace />
   }
   
   return <>{children}</>

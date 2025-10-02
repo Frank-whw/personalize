@@ -158,6 +158,7 @@ const Login: React.FC = () => {
           .insert({
             id: data.user.id,
             email: data.user.email!,
+            name: formData.fullName,
             full_name: formData.fullName,
             created_at: new Date().toISOString()
           })
