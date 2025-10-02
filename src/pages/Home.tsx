@@ -61,32 +61,7 @@ const Home: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
-      {/* 导航栏 */}
-      <nav className="bg-white shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <div className="flex items-center">
-              <div className="flex-shrink-0">
-                <h1 className="text-2xl font-bold text-blue-600">PersonaGen</h1>
-              </div>
-            </div>
-            <div className="flex items-center space-x-4">
-              <Link
-                to="/login"
-                className="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium"
-              >
-                登录
-              </Link>
-              <Link
-                to="/register"
-                className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm font-medium"
-              >
-                注册
-              </Link>
-            </div>
-          </div>
-        </div>
-      </nav>
+      
 
       {/* 英雄区域 */}
       <section className="relative py-20 px-4 sm:px-6 lg:px-8">
@@ -107,12 +82,7 @@ const Home: React.FC = () => {
             >
               开始使用
             </Link>
-            <Link
-              to="/demo"
-              className="border border-blue-600 text-blue-600 hover:bg-blue-50 px-8 py-3 rounded-lg text-lg font-medium transition-colors"
-            >
-              查看演示
-            </Link>
+            
           </div>
         </div>
       </section>
