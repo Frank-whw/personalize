@@ -207,9 +207,14 @@ const Personas: React.FC = () => {
 
   useEffect(() => {
     // 从路由状态获取文档ID
-    const docId = location.state?.documentId || 'demo-doc-id'
-    setDocumentId(docId)
-    loadPersonas(docId)
+    const docId = location.state?.documentId
+    if (docId) {
+      setDocumentId(docId)
+      loadPersonas(docId)
+    } else {
+      // 如果没有documentId，显示提示信息
+      console.warn('未找到文档ID，请先上传文档')
+    }
   }, [location.state])
 
   const loadPersonas = async (docId: string) => {

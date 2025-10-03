@@ -46,6 +46,7 @@ interface GeneratedContentProps {
 
 const GeneratedContent: React.FC<GeneratedContentProps> = ({ content, onRate, onRegenerate }) => {
   const [copied, setCopied] = useState(false)
+  const [copyError, setCopyError] = useState<string | null>(null)
 
   const handleCopy = async () => {
     try {
@@ -53,7 +54,9 @@ const GeneratedContent: React.FC<GeneratedContentProps> = ({ content, onRate, on
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
     } catch (error) {
-      console.error('复制失败:', error)
+      if (import.meta.env.DEV) console.error('复制失败:', error)
+      setCopyError('复制失败，请手动复制')
+      setTimeout(() => setCopyError(null), 3000)
     }
   }
 
@@ -98,6 +101,11 @@ const GeneratedContent: React.FC<GeneratedContentProps> = ({ content, onRate, on
       {copied && (
         <div className="text-sm text-green-600 mb-4">
           ✓ 内容已复制到剪贴板
+        </div>
+      )}
+      {copyError && (
+        <div className="text-sm text-red-600 mb-4">
+          {copyError}
         </div>
       )}
       
@@ -159,6 +167,13 @@ const Generate: React.FC = () => {
   const [requirement, setRequirement] = useState('')
   const [isGenerating, setIsGenerating] = useState(false)
   const [generatedContents, setGeneratedContents] = useState<Content[]>([])
+  const [errorMsg, setErrorMsg] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!errorMsg) return
+    const t = setTimeout(() => setErrorMsg(null), 4000)
+    return () => clearTimeout(t)
+  }, [errorMsg])
 
   useEffect(() => {
     // 从路由状态或store获取人设信息
@@ -183,7 +198,8 @@ const Generate: React.FC = () => {
       if (error) throw error
       setGeneratedContents(data || [])
     } catch (error) {
-      console.error('加载内容失败:', error)
+      if (import.meta.env.DEV) console.error('加载内容失败:', error)
+      setErrorMsg('加载内容失败，请稍后重试')
     }
   }
 
@@ -213,7 +229,8 @@ const Generate: React.FC = () => {
       addContent(data)
       setRequirement('')
     } catch (error) {
-      console.error('生成内容失败:', error)
+      if (import.meta.env.DEV) console.error('生成内容失败:', error)
+      setErrorMsg('生成内容失败，请稍后重试')
     } finally {
       setIsGenerating(false)
     }
@@ -333,7 +350,8 @@ ${p.language_style ? p.language_style.slice(0, 50) : '机会难得，建议尽�
         )
       )
     } catch (error) {
-      console.error('评分失败:', error)
+      if (import.meta.env.DEV) console.error('评分失败:', error)
+      setErrorMsg('评分失败，请稍后重试')
     }
   }
 
@@ -395,6 +413,12 @@ ${p.language_style ? p.language_style.slice(0, 50) : '机会难得，建议尽�
             </div>
           )}
         </div>
+
+        {errorMsg && (
+          <div className="rounded-lg bg-red-50 border border-red-200 p-3 mb-8 text-sm text-red-700">
+            {errorMsg}
+          </div>
+        )}
 
         {/* 内容生成表单 */}
         <div className="bg-white rounded-lg shadow-sm p-6 mb-8">

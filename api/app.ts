@@ -2,6 +2,11 @@
  * This is a API server
  */
 
+import dotenv from 'dotenv'
+
+// load env first
+dotenv.config()
+
 import express, {
   type Request,
   type Response,
@@ -9,16 +14,14 @@ import express, {
 } from 'express'
 import cors from 'cors'
 import path from 'path'
-import dotenv from 'dotenv'
 import { fileURLToPath } from 'url'
 import authRoutes from './routes/auth.js'
+import summaryRoutes from './routes/summary.js'
+import parseRoutes from './routes/parse.js'
 
 // for esm mode
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
-
-// load env
-dotenv.config()
 
 const app: express.Application = express()
 
@@ -30,6 +33,8 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }))
  * API Routes
  */
 app.use('/api/auth', authRoutes)
+app.use('/api/parse', parseRoutes)
+app.use('/api/summary', summaryRoutes)
 
 /**
  * health

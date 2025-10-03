@@ -9,6 +9,7 @@ import Personas from './pages/Personas'
 import Generate from './pages/Generate'
 import Profile from './pages/Profile'
 import Login from './pages/Login'
+import TestLogin from './pages/TestLogin'
 import './index.css'
 
 // 受保护的路由组件
@@ -108,6 +109,7 @@ function App() {
           {/* 公开路由 */}
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/test-login" element={<TestLogin />} />
           
           {/* 受保护的路由 */}
           <Route 
