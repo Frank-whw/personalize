@@ -208,9 +208,49 @@ const Generate: React.FC = () => {
 
     setIsGenerating(true)
     try {
-      // 模拟AI内容生成
-      const mockContent = generateMockContent(selectedContentType, requirement, persona)
-      
+      // 获取文档摘要（如果存在）
+      let documentSummary = ''
+      if (persona.document_id) {
+        const { data: summaryData } = await supabase
+          .from('pages')
+          .select('summary')
+          .eq('document_id', persona.document_id)
+          .eq('page_number', 0)
+          .single()
+        
+        if (summaryData?.summary) {
+          documentSummary = summaryData.summary
+        }
+      }
+
+      // 调用AI内容生成API
+      const response = await fetch('/api/generate/content', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          contentType: selectedContentType,
+          requirement,
+          persona: {
+            id: persona.id,
+            name: persona.name,
+            role_type: persona.role_type,
+            personality: persona.personality,
+            language_style: persona.language_style,
+            document_id: persona.document_id
+          },
+          documentSummary
+        })
+      })
+
+      if (!response.ok) {
+        throw new Error(`AI生成失败: ${response.status}`)
+      }
+
+      const result = await response.json()
+      const generatedContent = result.content
+
       // 保存到数据库
       const { data, error } = await supabase
         .from('contents')
@@ -218,7 +258,7 @@ const Generate: React.FC = () => {
           persona_id: persona.id,
           content_type: selectedContentType,
           requirement,
-          generated_content: mockContent
+          generated_content: generatedContent
         })
         .select()
         .single()
@@ -315,11 +355,6 @@ ${p.personality ? `• ${p.personality.slice(0, 40)}` : '• 专业品质保证'
 • 用户体验极佳
 • 性价比超高
 
-💎 **${roleLabel}专属福利**
-现在下单立享：
-- 限时8折优惠
-- 免费专业咨询
-- 7天无理由退换
 
 🎁 **特别提醒**
 ${p.language_style ? p.language_style.slice(0, 50) : '机会难得，建议尽快行动！'}
