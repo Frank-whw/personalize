@@ -14,7 +14,6 @@
   },
   "dependencies": {
     "@ai-sdk/deepseek": "^0.1.0",
-    "@ai-sdk/openai": "^2.0.42",
     "@supabase/supabase-js": "^2.39.0",
     "ai": "^3.0.0",
     "clsx": "^2.1.1",
@@ -22,7 +21,6 @@
     "dotenv": "^17.2.1",
     "express": "^4.21.2",
     "lucide-react": "^0.511.0",
-    "next": "^14.0.0",
     "pdfjs-dist": "^3.11.174",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
@@ -37,7 +35,6 @@
     "@types/node": "^22.15.30",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
-    "@vercel/node": "^5.3.6",
     "@vitejs/plugin-react": "^4.4.1",
     "autoprefixer": "^10.4.21",
     "babel-plugin-react-dev-locator": "^1.0.0",

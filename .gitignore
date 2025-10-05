@@ -42,11 +42,9 @@ node_modules
 # Build tools
 .vite
 .vercel
-.next
 
 # TypeScript
 *.tsbuildinfo
-next-env.d.ts
 
 # Cache
 .cache
