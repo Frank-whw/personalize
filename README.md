@@ -1,23 +1,22 @@
 # PersonaGen 项目说明（PDF 解析与总结能力）
 
-该项目基于 React + TypeScript + Vite，并新增了如下能力：
+该项目基于 Next.js 14 + TypeScript + App Router，并新增了如下能力：
 
 - 前端：PDF 转图片（基于 `pdfjs-dist`），上传到 Supabase Storage。
-- 后端：
-  - `/api/parse/image` 与 `/api/parse/images`：调用豆包 Ark `doubao-seed-1-6-250615` 解析图片为 Markdown。
-  - `/api/parse/merge`：合并各页 Markdown。
-  - `/api/summary`：使用 DeepSeek（vercel-ai-sdk provider）对合并内容进行结构化总结。
+- 后端：使用 Next.js Server Actions 实现：
+  - `parsePdfAction`：解析PDF文档，提取文本和元数据
+  - `analyzeImageAction`：使用 DeepSeek 模型解析图片为 Markdown
+  - `mergeSummariesAction`：合并各页 Markdown
+  - `generateSummaryAction`：使用 DeepSeek 对合并内容进行结构化总结
+  - `generateContentAction`：生成个性化内容
 - 数据库存储：将每页解析结果写入 `pages` 表，文档状态写入 `documents` 表。
 
 ## 环境变量
 
-在 Vercel 项目或本地 `.env` 中配置以下变量：
+在项目根目录的 `next/.env.local` 中配置以下变量：
 
-- `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`
-- `ARK_API_KEY`（豆包 Ark 密钥）
+- `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 - `DEEPSEEK_API_KEY`（DeepSeek 密钥）
-
-Vercel 的 `vercel.json` 已声明上述键，可在 Vercel 控制台的 `Environment Variables` 中填入对应值。
 
 ## Supabase Storage
 
