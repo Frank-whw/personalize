@@ -26,26 +26,32 @@ export default function HomePage() {
           <h1 className="text-3xl font-bold text-gray-900 mb-4">
             个性化内容生成平台
           </h1>
-          <div className="flex justify-center space-x-4">
-            <Link
-              href="/upload"
-              className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700"
-            >
-              📄 文档上传与解析
-            </Link>
-            <Link
-              href="/auth/login"
-              className="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
-            >
-              🔐 用户登录
-            </Link>
-            <Link
-              href="/auth/register"
-              className="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
-            >
-              📝 用户注册
-            </Link>
-          </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+          <Link href="/upload" className="block p-6 bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow">
+            <h3 className="text-xl font-semibold text-gray-900 mb-2">📄 文档上传</h3>
+            <p className="text-gray-600">上传PDF文档进行解析和处理</p>
+          </Link>
+          
+          <Link href="/summary" className="block p-6 bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow">
+            <h3 className="text-xl font-semibold text-gray-900 mb-2">📋 文档总结</h3>
+            <p className="text-gray-600">生成文档智能总结，支持批量处理</p>
+          </Link>
+          
+          <Link href="/generate" className="block p-6 bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow">
+            <h3 className="text-xl font-semibold text-gray-900 mb-2">✨ 内容生成</h3>
+            <p className="text-gray-600">基于角色和文档生成个性化内容</p>
+          </Link>
+          
+          <Link href="/auth/login" className="block p-6 bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow">
+            <h3 className="text-xl font-semibold text-gray-900 mb-2">🔐 用户登录</h3>
+            <p className="text-gray-600">登录您的账户</p>
+          </Link>
+          
+          <Link href="/auth/register" className="block p-6 bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow">
+            <h3 className="text-xl font-semibold text-gray-900 mb-2">📝 用户注册</h3>
+            <p className="text-gray-600">创建新的用户账户</p>
+          </Link>
+        </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
@@ -89,38 +95,47 @@ export default function HomePage() {
           </div>
 
           {/* Feature Overview */}
-          <div className="bg-white rounded-lg shadow-md p-6">
-            <h2 className="text-xl font-bold text-gray-900 mb-6">
-              平台功能
-            </h2>
-            
-            <div className="space-y-4">
-              <div className="border-l-4 border-indigo-500 pl-4">
-                <h3 className="text-lg font-medium text-gray-900">PDF 文档解析</h3>
-                <p className="text-sm text-gray-600">
-                  上传PDF文档，自动提取文本内容和图像，使用AI进行智能分析
-                </p>
+          <div className="bg-white rounded-lg shadow-md p-8">
+            <h2 className="text-2xl font-bold text-gray-900 mb-6 text-center">功能特色</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              <div>
+                <h3 className="text-lg font-semibold text-gray-800 mb-3">📄 PDF文档解析</h3>
+                <ul className="text-gray-600 space-y-2">
+                  <li>• 智能PDF文档上传和解析</li>
+                  <li>• 自动提取文本和图像内容</li>
+                  <li>• 支持多页文档批量处理</li>
+                  <li>• 实时解析状态跟踪</li>
+                </ul>
               </div>
               
-              <div className="border-l-4 border-green-500 pl-4">
-                <h3 className="text-lg font-medium text-gray-900">用户认证系统</h3>
-                <p className="text-sm text-gray-600">
-                  安全的用户注册、登录功能，保护您的个人数据和文档
-                </p>
+              <div>
+                <h3 className="text-lg font-semibold text-gray-800 mb-3">📋 智能文档总结</h3>
+                <ul className="text-gray-600 space-y-2">
+                  <li>• AI驱动的文档内容总结</li>
+                  <li>• 支持单个和批量文档处理</li>
+                  <li>• 结构化总结输出</li>
+                  <li>• 多种总结模式选择</li>
+                </ul>
               </div>
               
-              <div className="border-l-4 border-purple-500 pl-4">
-                <h3 className="text-lg font-medium text-gray-900">AI 内容生成</h3>
-                <p className="text-sm text-gray-600">
-                  基于DeepSeek AI模型，生成高质量的个性化内容
-                </p>
+              <div>
+                <h3 className="text-lg font-semibold text-gray-800 mb-3">✨ 个性化内容生成</h3>
+                <ul className="text-gray-600 space-y-2">
+                  <li>• 基于角色的个性化内容创作</li>
+                  <li>• 多种内容类型支持（社交、评测、博客、营销）</li>
+                  <li>• 结合文档背景的智能生成</li>
+                  <li>• 可自定义角色性格和语言风格</li>
+                </ul>
               </div>
               
-              <div className="border-l-4 border-orange-500 pl-4">
-                <h3 className="text-lg font-medium text-gray-900">文档管理</h3>
-                <p className="text-sm text-gray-600">
-                  查看和管理您上传的所有文档，追踪处理状态
-                </p>
+              <div>
+                <h3 className="text-lg font-semibold text-gray-800 mb-3">🔐 用户认证系统</h3>
+                <ul className="text-gray-600 space-y-2">
+                  <li>• 安全的用户注册和登录</li>
+                  <li>• 个人文档管理</li>
+                  <li>• 用户数据隔离保护</li>
+                  <li>• 会话状态管理</li>
+                </ul>
               </div>
             </div>
           </div>

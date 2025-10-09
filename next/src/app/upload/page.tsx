@@ -1,7 +1,7 @@
 'use client'
 
-import { useState, useTransition } from 'react'
-import { parsePdfAction, getUserDocumentsAction } from '@/app/actions/parse'
+import React, { useState, useTransition } from 'react'
+import { parsePdfAction, getUserDocumentsAction } from '../actions/parse'
 import { useRouter } from 'next/navigation'
 import { formatFileSize } from '@/lib/utils'
 

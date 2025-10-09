@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import { registerAction } from '@/app/actions/auth'
+import { registerAction } from '../../actions/auth'
 import { useRouter } from 'next/navigation'
 
 export default function RegisterPage() {

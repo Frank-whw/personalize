@@ -1,9 +1,32 @@
 'use server'
 
 import { generateText } from 'ai'
-import { deepseek } from '@ai-sdk/deepseek'
-import { extractPdfText, getPdfMetadata } from '@/lib/pdf'
 import { supabase } from '@/lib/supabase'
+
+// 动态导入 DeepSeek 模型
+async function getDeepSeekModel(apiKey: string) {
+  try {
+    const { createDeepSeek } = await import('@ai-sdk/deepseek')
+    const deepseek = createDeepSeek({
+      apiKey: apiKey,
+    })
+    return deepseek('deepseek-chat')
+  } catch (error) {
+    console.error('DeepSeek provider not available:', error)
+    return null
+  }
+}
+
+// 动态导入 PDF 处理函数
+async function getPdfUtils() {
+  try {
+    const { extractPdfText, getPdfMetadata } = await import('@/lib/pdf')
+    return { extractPdfText, getPdfMetadata }
+  } catch (error) {
+    console.error('PDF utilities not available:', error)
+    return null
+  }
+}
 
 export interface ImageAnalysisResult {
   pageNumber: number
@@ -43,10 +66,27 @@ export async function analyzeImageAction(
       console.warn('图片可达性检查失败，将直接提交至AI服务解析')
     }
 
+    // 检查 DeepSeek API Key
+    const apiKey = process.env.DEEPSEEK_API_KEY
+    if (!apiKey) {
+      return {
+        success: false,
+        message: 'DeepSeek API key not configured'
+      }
+    }
+
+    const model = await getDeepSeekModel(apiKey)
+    if (!model) {
+      return {
+        success: false,
+        message: 'DeepSeek model not available'
+      }
+    }
+
     const prompt = '请解析这张页面截图中的文本内容，保持原有层级结构，以 Markdown 组织，保留标题、列表、表格与重要强调。若有公式或代码段也请用合适的 Markdown 语法表示。不要加入额外说明。'
 
     const { text } = await generateText({
-      model: deepseek('deepseek-chat'),
+      model,
       messages: [
         {
           role: 'user',
@@ -199,6 +239,17 @@ export async function parsePdfAction(formData: FormData): Promise<ParseResult> {
         message: '只支持PDF文件格式'
       }
     }
+
+    // 获取 PDF 工具
+    const pdfUtils = await getPdfUtils()
+    if (!pdfUtils) {
+      return {
+        success: false,
+        message: 'PDF processing utilities not available'
+      }
+    }
+
+    const { extractPdfText, getPdfMetadata } = pdfUtils
 
     // Convert file to ArrayBuffer
     const arrayBuffer = await file.arrayBuffer()

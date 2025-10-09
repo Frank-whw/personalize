@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { getDocumentPagesAction } from '@/app/actions/parse'
+import { getDocumentPagesAction } from '../../actions/parse'
 import { useRouter } from 'next/navigation'
 import Image from 'next/image'
 

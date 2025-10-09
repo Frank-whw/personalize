@@ -3,11 +3,55 @@ import { createClient } from '@supabase/supabase-js'
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 
-if (!supabaseUrl || !supabaseAnonKey) {
-  throw new Error('Missing Supabase environment variables')
+// 创建一个模拟的Supabase客户端，用于开发环境
+const createMockSupabaseClient = () => {
+  return {
+    auth: {
+      getUser: async () => ({ data: { user: null }, error: null }),
+      signInWithPassword: async () => ({ data: { user: null }, error: { message: 'Supabase not configured' } }),
+      signUp: async () => ({ data: { user: null }, error: { message: 'Supabase not configured' } }),
+      signOut: async () => ({ error: null })
+    },
+    from: (table: string) => ({
+      select: () => ({ 
+        eq: () => ({ 
+          single: async () => ({ data: null, error: { message: 'Supabase not configured' } }),
+          order: () => ({ data: [], error: { message: 'Supabase not configured' } })
+        }),
+        order: () => ({ data: [], error: { message: 'Supabase not configured' } })
+      }),
+      insert: () => ({ 
+        select: () => ({ 
+          single: async () => ({ data: null, error: { message: 'Supabase not configured' } })
+        })
+      }),
+      update: () => ({ 
+        eq: () => ({ 
+          select: () => ({ 
+            single: async () => ({ data: null, error: { message: 'Supabase not configured' } })
+          })
+        })
+      }),
+      delete: () => ({ 
+        eq: async () => ({ data: null, error: { message: 'Supabase not configured' } })
+      })
+    })
+  }
 }
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey)
+// 如果环境变量未配置或配置为demo值，使用模拟客户端
+let supabase: any
+
+if (!supabaseUrl || !supabaseAnonKey || 
+    supabaseUrl === 'https://demo.supabase.co' || 
+    supabaseAnonKey === 'demo-anon-key') {
+  console.warn('Supabase not properly configured, using mock client')
+  supabase = createMockSupabaseClient()
+} else {
+  supabase = createClient(supabaseUrl, supabaseAnonKey)
+}
+
+export { supabase }
 
 // Database types
 export interface User {
