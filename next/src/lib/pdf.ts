@@ -1,9 +1,20 @@
-import * as pdfjsLib from 'pdfjs-dist'
+// Conditional import for PDF.js to avoid server-side issues
+let pdfjsLib: any = null
 
-// For server-side rendering, we need to handle worker setup differently
-if (typeof window !== 'undefined') {
-  // Client-side worker setup
-  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'
+// Only import PDF.js on the client side or when explicitly needed
+async function getPdfjsLib() {
+  if (pdfjsLib) return pdfjsLib
+  
+  if (typeof window !== 'undefined') {
+    // Client-side import
+    const pdfjs = await import('pdfjs-dist')
+    pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs'
+    pdfjsLib = pdfjs
+    return pdfjs
+  } else {
+    // Server-side: Use a mock or throw error for now
+    throw new Error('PDF processing is not available on the server side. Please use client-side processing.')
+  }
 }
 
 /**
@@ -14,8 +25,9 @@ export async function pdfToImages(file: File, scale = 1.5): Promise<string[]> {
     throw new Error('pdfToImages can only be used on the client side')
   }
 
+  const pdfjs = await getPdfjsLib()
   const arrayBuffer = await file.arrayBuffer()
-  const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise
+  const pdf = await pdfjs.getDocument({ data: arrayBuffer }).promise
 
   const images: string[] = []
   for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
@@ -41,7 +53,8 @@ export async function pdfToImages(file: File, scale = 1.5): Promise<string[]> {
  * Extract text content from PDF (server-side compatible)
  */
 export async function extractPdfText(buffer: ArrayBuffer): Promise<string[]> {
-  const pdf = await pdfjsLib.getDocument({ data: buffer }).promise
+  const pdfjs = await getPdfjsLib()
+  const pdf = await pdfjs.getDocument({ data: buffer }).promise
   const pages: string[] = []
 
   for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
@@ -60,7 +73,8 @@ export async function extractPdfText(buffer: ArrayBuffer): Promise<string[]> {
  * Get PDF metadata
  */
 export async function getPdfMetadata(buffer: ArrayBuffer) {
-  const pdf = await pdfjsLib.getDocument({ data: buffer }).promise
+  const pdfjs = await getPdfjsLib()
+  const pdf = await pdfjs.getDocument({ data: buffer }).promise
   const metadata = await pdf.getMetadata()
   
   return {

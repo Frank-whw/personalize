@@ -226,39 +226,45 @@ export async function mergeSummariesAction(
 export async function parsePdfAction(formData: FormData): Promise<ParseResult> {
   try {
     const file = formData.get('file') as File
+    const pagesData = formData.get('pages') as string
+    const metadataData = formData.get('metadata') as string
+
     if (!file) {
       return {
         success: false,
-        message: '请选择PDF文件'
+        message: '未找到文件'
       }
     }
 
-    if (file.type !== 'application/pdf') {
-      return {
-        success: false,
-        message: '只支持PDF文件格式'
+    // Use pre-processed data from client if available
+    let pages: string[]
+    let metadata: any
+
+    if (pagesData && metadataData) {
+      // Use client-processed data
+      pages = JSON.parse(pagesData)
+      metadata = JSON.parse(metadataData)
+    } else {
+      // Fallback: try server-side processing (will fail gracefully)
+      const pdfUtils = await getPdfUtils()
+      if (!pdfUtils) {
+        return {
+          success: false,
+          message: 'PDF processing utilities not available. Please ensure JavaScript is enabled.'
+        }
       }
+
+      const { extractPdfText, getPdfMetadata } = pdfUtils
+
+      // Convert file to ArrayBuffer
+      const arrayBuffer = await file.arrayBuffer()
+      
+      // Extract text content
+      pages = await extractPdfText(arrayBuffer)
+      
+      // Get metadata
+      metadata = await getPdfMetadata(arrayBuffer)
     }
-
-    // 获取 PDF 工具
-    const pdfUtils = await getPdfUtils()
-    if (!pdfUtils) {
-      return {
-        success: false,
-        message: 'PDF processing utilities not available'
-      }
-    }
-
-    const { extractPdfText, getPdfMetadata } = pdfUtils
-
-    // Convert file to ArrayBuffer
-    const arrayBuffer = await file.arrayBuffer()
-    
-    // Extract text content
-    const pages = await extractPdfText(arrayBuffer)
-    
-    // Get metadata
-    const metadata = await getPdfMetadata(arrayBuffer)
 
     // Get current user
     const { data: { user } } = await supabase.auth.getUser()

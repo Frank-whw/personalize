@@ -55,22 +55,47 @@ export default function UploadPage() {
       return
     }
 
-    const formData = new FormData()
-    formData.append('file', selectedFile)
-
     startTransition(async () => {
-      const result = await parsePdfAction(formData)
-      setMessage(result.message)
-      setIsError(!result.success)
-      
-      if (result.success) {
-        setSelectedFile(null)
-        // Reset file input
-        const fileInput = document.getElementById('file-input') as HTMLInputElement
-        if (fileInput) fileInput.value = ''
+      try {
+        // Import PDF utilities dynamically on client side
+        const { extractPdfText, getPdfMetadata } = await import('@/lib/pdf')
         
-        // Reload documents list
-        await loadDocuments()
+        // Process PDF on client side
+        const arrayBuffer = await selectedFile.arrayBuffer()
+        
+        // Create copies of ArrayBuffer to prevent detachment issues
+        const copyArrayBuffer = (buffer: ArrayBuffer) => {
+          const copy = new ArrayBuffer(buffer.byteLength)
+          new Uint8Array(copy).set(new Uint8Array(buffer))
+          return copy
+        }
+        
+        const pages = await extractPdfText(copyArrayBuffer(arrayBuffer))
+        const metadata = await getPdfMetadata(copyArrayBuffer(arrayBuffer))
+        
+        // Create form data with processed content
+        const formData = new FormData()
+        formData.append('file', selectedFile)
+        formData.append('pages', JSON.stringify(pages))
+        formData.append('metadata', JSON.stringify(metadata))
+
+        const result = await parsePdfAction(formData)
+        setMessage(result.message)
+        setIsError(!result.success)
+        
+        if (result.success) {
+          setSelectedFile(null)
+          // Reset file input
+          const fileInput = document.getElementById('file-input') as HTMLInputElement
+          if (fileInput) fileInput.value = ''
+          
+          // Reload documents list
+          await loadDocuments()
+        }
+      } catch (error) {
+        console.error('PDF processing error:', error)
+        setMessage('PDF处理失败: ' + (error as Error).message)
+        setIsError(true)
       }
     })
   }

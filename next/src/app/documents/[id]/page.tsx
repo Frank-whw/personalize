@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, use } from 'react'
 import { getDocumentPagesAction } from '../../actions/parse'
 import { useRouter } from 'next/navigation'
 import Image from 'next/image'
@@ -22,7 +22,8 @@ interface Document {
   created_at: string
 }
 
-export default function DocumentDetailPage({ params }: { params: { id: string } }) {
+export default function DocumentDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const resolvedParams = use(params)
   const [document, setDocument] = useState<Document | null>(null)
   const [pages, setPages] = useState<Page[]>([])
   const [loading, setLoading] = useState(true)
@@ -34,7 +35,7 @@ export default function DocumentDetailPage({ params }: { params: { id: string } 
     const loadDocumentPages = async () => {
       try {
         setLoading(true)
-        const result = await getDocumentPagesAction(params.id)
+        const result = await getDocumentPagesAction(resolvedParams.id)
         
         if (result.success && result.data) {
           setDocument(result.data.document)
@@ -50,7 +51,7 @@ export default function DocumentDetailPage({ params }: { params: { id: string } 
     }
 
     loadDocumentPages()
-  }, [params.id])
+  }, [resolvedParams.id])
 
   if (loading) {
     return (
